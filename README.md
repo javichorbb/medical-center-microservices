@@ -1,276 +1,202 @@
-# Centro Médico - Arquitectura Empresarial de Microservicios
+# Centro Médico – Sistema Integrado de Microservicios
 
-Sistema integral para la gestión de un **Centro Médico** implementado bajo el paradigma de **Arquitectura Empresarial** y arquitectura orientada a **Microservicios** con **Java 17**, **Spring Boot**, **Spring Cloud Netflix Eureka** y documentación interactiva estandarizada con **SpringDoc OpenAPI (Swagger UI)**.
+![Java](https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2.0-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)
+![Spring Cloud](https://img.shields.io/badge/Spring_Cloud_Eureka-2026.0.0-6DB33F?style=for-the-badge&logo=spring&logoColor=white)
+![H2 Database](https://img.shields.io/badge/H2_Database-0000BB?style=for-the-badge&logo=databricks&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)
+![Swagger](https://img.shields.io/badge/Swagger_UI-OpenAPI_3-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)
+![Maven](https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apache-maven&logoColor=white)
 
----
+## Descripción
 
-## 📋 Catálogo General de Microservicios y Swagger UI
-
-A continuación se listan todos los microservicios backend del sistema con sus puertos reales de ejecución y sus consolas interactivas de Swagger UI.
-
-### Infraestructura Común
-| Microservicio | Puerto | Consola Swagger UI / Panel |
-|---|:---:|---|
-| **CentroMedicoEurekaServer** | `8761` | [http://localhost:8761](http://localhost:8761) *(Panel Eureka Dashboard)* |
-
-### Proceso 1: Programación de Horarios de Atención Médica
-| Microservicio | Tipo | Puerto | Consola Swagger UI |
-|---|---|:---:|---|
-| **MicroCompProgramacionHorario** | Compuesto / Orquestador | `8019` | [http://localhost:8019/swagger-ui/index.html](http://localhost:8019/swagger-ui/index.html) |
-| **MicroValidarUsuario** | Atómico (Dominio) | `8010` | [http://localhost:8010/swagger-ui/index.html](http://localhost:8010/swagger-ui/index.html) |
-| **MicroMedico** | Atómico (Catálogo) | `8011` | [http://localhost:8011/swagger-ui/index.html](http://localhost:8011/swagger-ui/index.html) |
-| **MicroProgramacionHorario** | Atómico (Entidad) | `8012` | [http://localhost:8012/swagger-ui/index.html](http://localhost:8012/swagger-ui/index.html) |
-| **MicroFranjaHoraria** | Atómico (Entidad) | `8013` | [http://localhost:8013/swagger-ui/index.html](http://localhost:8013/swagger-ui/index.html) |
-
-### Proceso 2: Solicitud de Cita Médica
-| Microservicio | Tipo | Puerto | Consola Swagger UI |
-|---|---|:---:|---|
-| **CitamedicaMicroCompCita** (`MicroCompCita`) | Compuesto / Orquestador | `8029` | [http://localhost:8029/swagger-ui/index.html](http://localhost:8029/swagger-ui/index.html) |
-| **MicroCatalogoMedico** | Atómico (Catálogo) | `8020` | [http://localhost:8020/swagger-ui/index.html](http://localhost:8020/swagger-ui/index.html) |
-| **MicroCatalogoHorario** | Atómico (Catálogo) | `8021` | [http://localhost:8021/swagger-ui/index.html](http://localhost:8021/swagger-ui/index.html) |
-| **MicroValidar** | Atómico (Dominio) | `8022` | [http://localhost:8022/swagger-ui/index.html](http://localhost:8022/swagger-ui/index.html) |
-| **MicroRegistroCita** | Atómico (Transaccional) | `8023` | [http://localhost:8023/swagger-ui/index.html](http://localhost:8023/swagger-ui/index.html) |
-
-### Proceso 3: Atención Médica, Diagnóstico, Recetas y Análisis Clínicos
-| Microservicio | Tipo | Puerto | Consola Swagger UI |
-|---|---|:---:|---|
-| **micro-atencion-compuesto** | Compuesto / Orquestador | `8036` | [http://localhost:8036/swagger-ui/index.html](http://localhost:8036/swagger-ui/index.html) |
-| **micro-medico** | Atómico (Catálogo) | `8031` | [http://localhost:8031/swagger-ui/index.html](http://localhost:8031/swagger-ui/index.html) |
-| **micro-atencion** | Atómico (Transaccional) | `8033` | [http://localhost:8033/swagger-ui/index.html](http://localhost:8033/swagger-ui/index.html) |
-| **micro-medicamento** | Atómico (Catálogo) | `8034` | [http://localhost:8034/swagger-ui/index.html](http://localhost:8034/swagger-ui/index.html) |
-| **micro-analisis** | Atómico (Catálogo) | `8035` | [http://localhost:8035/swagger-ui/index.html](http://localhost:8035/swagger-ui/index.html) |
-| **micro-cesta-receta** | Atómico (Cesta / Estado Temporal) | `8038` | [http://localhost:8038/swagger-ui/index.html](http://localhost:8038/swagger-ui/index.html) |
-| **micro-cesta-analisis** | Atómico (Cesta / Estado Temporal) | `8039` | [http://localhost:8039/swagger-ui/index.html](http://localhost:8039/swagger-ui/index.html) |
-
-### Proceso 4: Historia Clínica y Registro de Pacientes
-| Microservicio | Tipo | Puerto | Consola Swagger UI |
-|---|---|:---:|---|
-| **MicroHistoriaClinicaCompuesto** | Compuesto / Orquestador | `8049` | [http://localhost:8049/swagger-ui/index.html](http://localhost:8049/swagger-ui/index.html) |
-| **MicroValidarEnfermera** | Atómico (Dominio) | `8040` | [http://localhost:8040/swagger-ui/index.html](http://localhost:8040/swagger-ui/index.html) |
-| **MicroPaciente** | Atómico (Entidad) | `8041` | [http://localhost:8041/swagger-ui/index.html](http://localhost:8041/swagger-ui/index.html) |
-| **MicroAtencionMedica** | Atómico (Consulta / Entidad) | `8042` | [http://localhost:8042/swagger-ui/index.html](http://localhost:8042/swagger-ui/index.html) |
-| **MicroHistoria** | Atómico (Entidad) | `8043` | [http://localhost:8043/swagger-ui/index.html](http://localhost:8043/swagger-ui/index.html) |
+Sistema web completo para la gestión integral de un **Centro Médico**, implementado bajo una arquitectura orientada a microservicios en **3 niveles** (fachada, compuestos de proceso y atómicos con descubrimiento en Eureka). Permite al personal administrativo programar horarios y franjas de atención de médicos, a las enfermeras registrar pacientes en su primera cita y aperturar su historia clínica, a los pacientes solicitar citas por especialidad y a los médicos registrar atenciones médicas con recetas y análisis clínicos.
 
 ---
 
-## 🔌 Matriz de Dependencias: Microservicios Requeridos Activos
+## Comandos Rápidos (Un Solo Comando)
 
-Para que cada proceso de negocio y su servicio orquestador/compuesto funcionen adecuadamente y puedan resolver sus llamadas REST sin errores de comunicación, deben estar encendidos los siguientes microservicios:
+Ejecuta estos scripts desde PowerShell en la raíz del proyecto (`Clase 10`):
 
-### 1. Para Proceso 1 (`MicroCompProgramacionHorario` - Puerto `8019`)
-Requiere tener encendidos:
-1. `CentroMedicoEurekaServer` (Puerto `8761`) - Servidor de descubrimiento.
-2. `ProgramacionHorarioMicroValidarUsuario` (Puerto `8010`) - Autenticación del usuario administrativo.
-3. `ProgramacionHorarioMicroMedico` (Puerto `8011`) - Catálogo de especialidades y datos de médicos.
-4. `ProgramacionHorarioMicroProgramacionHorario` (Puerto `8012`) - Cabecera de programación de horarios.
-5. `ProgramacionHorarioMicroFranjaHoraria` (Puerto `8013`) - Franjas horarias de 20 minutos.
-6. `MicroCompProgramacionHorario` (Puerto `8019`) - Servicio orquestador.
+| Acción | Comando | Qué hace |
+|---|---|---|
+| **Compilar todo** | `.\compilar-todo.ps1` | Compila los 19 proyectos Maven (`.jar` sin tests). |
+| **Ejecutar todo** | `.\iniciar-todo.ps1` | Levanta los 19 servicios en 5 tandas con límite `-Xms64m -Xmx192m` (logs en `.\logs\`). |
+| **Detener todo** | `.\detener-todo.ps1` | Detiene todos los procesos Java del proyecto registrados en `.pids.txt` o residuales. |
+| **Limpiar (`clean`)** | `.\limpiar-todo.ps1` | Elimina las carpetas `target\` y `.jar` pesados de los 19 proyectos **sin borrar `data\`**. |
 
-### 2. Para Proceso 2 (`CitamedicaMicroCompCita` - Puerto `8029`)
-Requiere tener encendidos:
-1. `CentroMedicoEurekaServer` (Puerto `8761`) - Servidor de descubrimiento.
-2. `MicroCatalogoMedico` (Puerto `8020`) - Catálogo de especialidades y médicos especialistas.
-3. `MicroCatalogoHorario` (Puerto `8021`) - Horarios disponibles del médico (fechas, intervalos y consultorios).
-4. `MicroValidar` (Puerto `8022`) - Validación previa del paciente por DNI.
-5. `MicroRegistroCita` (Puerto `8023`) - Registro transaccional de la cita médica.
-6. `CitamedicaMicroCompCita` (Puerto `8029`) - Servicio orquestador.
-
-### 3. Para Proceso 3 (`micro-atencion-compuesto` - Puerto `8036`)
-Requiere tener encendidos:
-1. `CentroMedicoEurekaServer` (Puerto `8761`) - Servidor de descubrimiento.
-2. `micro-atencion` (Puerto `8033`) - Persistencia de la atención médica, diagnóstico y tratamiento.
-3. `micro-medico` (Puerto `8031`) - Verificación y enriquecimiento del médico tratante.
-4. `micro-medicamento` (Puerto `8034`) - Catálogo de medicamentos para la receta médica.
-5. `micro-analisis` (Puerto `8035`) - Catálogo de tipos de análisis clínicos solicitados.
-6. `micro-cesta-receta` (Puerto `8038`) - Gestión temporal de medicamentos de la receta por número de atención.
-7. `micro-cesta-analisis` (Puerto `8039`) - Gestión temporal de análisis clínicos por número de atención.
-8. `micro-atencion-compuesto` (Puerto `8036`) - Servicio orquestador.
-
-### 4. Para Proceso 4 (`MicroHistoriaClinicaCompuesto` - Puerto `8049`)
-El servicio compuesto de historia clínica funciona de forma autónoma e independiente dentro de su propio paquete de microservicios. Requiere tener activos:
-
-#### A. Infraestructura Base:
-1. `CentroMedicoEurekaServer` (Puerto `8761`) - Servidor de descubrimiento.
-
-#### B. Servicios Propios del Proceso 4:
-2. `MicroValidarEnfermera` (Puerto `8040`) - Autenticación de enfermera.
-3. `MicroPaciente` (Puerto `8041`) - Consulta y registro de datos personales del paciente.
-4. `MicroAtencionMedica` (Puerto `8042`) - Consulta de atenciones médicas asociadas a la historia (con sus recetas médicas y análisis clínicos).
-5. `MicroHistoria` (Puerto `8043`) - Registro y consulta de la apertura de la historia clínica.
-6. `MicroHistoriaClinicaCompuesto` (Puerto `8049`) - Servicio orquestador.
-
-> ℹ️ **Autonomía del Proceso 4:** Para operar de forma independiente antes de la integración global de todos los procesos, el Proceso 4 cuenta con su propio microservicio local `MicroAtencionMedica` (puerto `8042`), permitiendo consultar el historial médico completo sin depender del Proceso 3.
+> **Recompilar y reiniciar en una línea:**
+> ```powershell
+> .\detener-todo.ps1; .\compilar-todo.ps1; .\iniciar-todo.ps1
+> ```
 
 ---
 
-## 🧪 Guía de Pruebas de Endpoints por Caso de Negocio
+## Accesos Principales
 
-A continuación se detallan las solicitudes exactas para probar los 4 flujos de negocio del caso de estudio, centrados en los servicios compuestos correspondientes.
-
----
-
-### Caso 1: Programación de Horarios de Atención de Médicos
-
-> **Descripción del negocio:**  
-> El personal administrativo elabora la programación de horarios para la atención médica (especialidad, médicos, fechas de atención, consultorio de atención, franjas horarias en intervalos de 20 minutos como máximo). Asimismo, elabora la consulta por especialidad mostrando los médicos programados, su programación por fecha y tiempos de atención.
-
-#### 1. Registrar Nueva Programación de Horario (retorna `Salida` consolidada con `franjasHorarias: []`)
-- **Método:** `POST`
-- **URL:** `http://localhost:8019/programacion-compuesto/grabar`
-- **Request Body (JSON):**
-```json
-{
-  "idUsuario": 1,
-  "idMedico": 1,
-  "fecha": "2026-11-25",
-  "consultorio": "Consultorio 105"
-}
-```
-*(Valida `Usuario` y `Medico`, genera el `idProgramacion` y estado `"ACTIVO"` automáticamente, y devuelve la `Salida` lista para asociarle franjas horarias en `MicroFranjaHoraria`).*
-
-#### 2. Consultar Programación de Horario por ID (Ver `Salida` completa con franjas)
-- **Método:** `GET`
-- **URL:** `http://localhost:8019/programacion-compuesto/buscar/1`
-- **Request Body:** *(Sin cuerpo)*
-
-#### 3. Consultar Programaciones por Especialidad Médica (incluye médico, horario y franjas)
-- **Método:** `GET`
-- **URL:** `http://localhost:8019/programacion-compuesto/especialidad/Medicina General`
-- **Request Body:** *(Sin cuerpo)*
-
-#### 4. Listar Todas las Programaciones de Horarios
-- **Método:** `GET`
-- **URL:** `http://localhost:8019/programacion-compuesto/listar`
-- **Request Body:** *(Sin cuerpo)*
+- **Frontend Web (Bootstrap 5):** [http://localhost:8099/](http://localhost:8099/)
+- **Eureka Server Dashboard:** [http://localhost:8761](http://localhost:8761)
+- **Swagger UI (`MicroCompBase`):** [http://localhost:8099/swagger-ui/index.html](http://localhost:8099/swagger-ui/index.html)
 
 ---
 
-### Caso 2: Solicitud de Cita Médica
+## Detalle de Microservicios y Endpoints Principales
 
-> **Descripción del negocio:**  
-> Para ser atendido el paciente consulta médicos por especialidad; el sistema proporciona la lista de médicos especialistas. Por cada médico seleccionado se muestra la fecha, horas de atención, consultorio de atención y estado. A continuación, el paciente debe validarse previamente y reservar la cita médica.
+### Infraestructura
 
-#### 1. Consultar Especialidades Médicas
-- **Método:** `GET`
-- **URL:** `http://localhost:8029/cita-compuesto/medicos/especialidades`
-- **Request Body:** *(Sin cuerpo)*
-
-#### 2. Consultar Médicos por Especialidad
-- **Método:** `GET`
-- **URL:** `http://localhost:8029/cita-compuesto/medicos/especialidad/Cardiología`
-- **Request Body:** *(Sin cuerpo)*
-
-#### 3. Registrar Cita Médica (retorna `Salida` consolidada con `paciente`, `medico` y `horario`)
-- **Método:** `POST`
-- **URL:** `http://localhost:8029/cita-compuesto/grabar`
-- **Request Body (JSON):**
-```json
-{
-  "idHorario": 1,
-  "idPaciente": 1
-}
-```
-*(Valida `Horario` y `Paciente`, genera el `idCita` y estado `"RESERVADA"` automáticamente, y devuelve la `Salida` completa).*
-
-#### 4. Consultar Comprobante de Cita Médica por ID
-- **Método:** `GET`
-- **URL:** `http://localhost:8029/cita-compuesto/buscar/1`
-- **Request Body:** *(Sin cuerpo)*
-
-#### 5. Listar Todas las Citas Médicas
-- **Método:** `GET`
-- **URL:** `http://localhost:8029/cita-compuesto/listar`
-- **Request Body:** *(Sin cuerpo)*
+#### **CentroMedicoEurekaServer** (`8761`)
+Servidor de descubrimiento donde se registran los 18 microservicios de negocio para resolverse por nombre lógico (`http://Micro...`).
+- `GET http://localhost:8761` — Panel web de Eureka con el estado (`UP`) de todas las instancias.
 
 ---
 
-### Caso 3: Atención Médica, Diagnóstico, Recetas y Análisis Clínicos
+### Nivel 1 y 2: Microservicios Compuestos (`compuestos/`)
 
-> **Descripción del negocio:**  
-> El médico consulta la cita médica, se genera la atención médica y examina al paciente. Registra el diagnóstico y tratamiento. A dicha ficha se le añaden la receta de medicamentos y/o análisis clínicos. La referencia utilizada es el número de atención médica. Para la receta, selecciona medicamentos del catálogo; para los análisis, selecciona del catálogo de tipos de análisis. Al finalizar, registra la atención médica completa.
+#### 1. **MicroCompBase** (`8099`) — `/base-compuesto`
+Fachada principal del sistema que sirve la interfaz web en `http://localhost:8099/` y centraliza las llamadas hacia los 4 compuestos de proceso y catálogos de apoyo.
+- `POST /base-compuesto/programacion/grabar` — Registra programación de horario (delegado a `8090`).
+- `POST /base-compuesto/programacion/agregarFranja` — Agrega franja horaria de hasta 20 min.
+- `DELETE /base-compuesto/programacion/quitarFranja/{idFranja}` — Elimina una franja horaria.
+- `GET /base-compuesto/programacion/buscar/{id}` · `GET /base-compuesto/programacion/listar` — Consulta programaciones.
+- `POST /base-compuesto/cita/grabar` · `GET /base-compuesto/cita/buscar/{id}` · `GET /base-compuesto/cita/listar` — Gestión de citas (delegado a `8091`).
+- `POST /base-compuesto/atencion/cesta-receta/agregar` · `GET /base-compuesto/atencion/cesta-receta` · `DELETE /base-compuesto/atencion/cesta-receta/quitar/{idMedicamento}` — Cesta de receta médica.
+- `POST /base-compuesto/atencion/cesta-analisis/agregar` · `GET /base-compuesto/atencion/cesta-analisis` · `DELETE /base-compuesto/atencion/cesta-analisis/quitar/{idAnalisis}` — Cesta de análisis clínicos.
+- `POST /base-compuesto/atencion/grabar` · `GET /base-compuesto/atencion/buscar/{id}` · `GET /base-compuesto/atencion/listar` — Registro y consulta de atenciones (delegado a `8092`).
+- `POST /base-compuesto/historia/grabar` · `GET /base-compuesto/historia/buscar/{id}` · `GET /base-compuesto/historia/paciente/{idPaciente}` · `GET /base-compuesto/historia/listar` — Apertura y consulta de historias clínicas (delegado a `8093`).
+- `POST /base-compuesto/personal/validar` · `POST /base-compuesto/enfermera/validar` — Autenticación de personal y enfermera para la UI.
+- `GET /base-compuesto/medicos` · `GET /base-compuesto/medicamentos` · `GET /base-compuesto/analisis` · `GET /base-compuesto/paciente/dni/{dni}` — Catálogos y búsqueda de apoyo UI.
 
-#### 1. Añadir Medicamento a la Receta Médica en Cesta
-- **Método:** `POST`
-- **URL:** `http://localhost:8036/atencion-compuesto/cesta-receta/agregar`
-- **Request Body (JSON):**
-```json
-{
-  "idMedicamento": 1,
-  "dosis": "500mg cada 8 horas por 5 dias",
-  "cantidad": 15
-}
-```
+#### 2. **MicroCompProgramacionHorario** (`8090`) — `/programacion-compuesto`
+Orquesta el **Proceso 1 (Programación de Horarios)**: valida personal y médico, registra la cabecera de programación y administra franjas horarias de máximo 20 minutos.
+- `POST /programacion-compuesto/grabar` — Crea una programación (`idPersonal`, `idMedico`, `fecha`, `consultorio`).
+- `POST /programacion-compuesto/agregarFranja` — Valida intervalo `<= 20` min y registra la franja en la programación.
+- `DELETE /programacion-compuesto/quitarFranja/{idFranja}` — Quita una franja y devuelve la programación actualizada.
+- `GET /programacion-compuesto/buscar/{id}` — Devuelve la programación consolidada con `personal`, `medico` y `franjasHorarias`.
+- `GET /programacion-compuesto/especialidad/{especialidad}` — Lista programaciones y franjas filtradas por especialidad médica.
+- `GET /programacion-compuesto/listar` — Lista todas las programaciones consolidadas.
 
-#### 2. Añadir Análisis Clínico a la Orden en Cesta
-- **Método:** `POST`
-- **URL:** `http://localhost:8036/atencion-compuesto/cesta-analisis/agregar`
-- **Request Body (JSON):**
-```json
-{
-  "idAnalisis": 1,
-  "indicacion": "En ayunas de 8 horas"
-}
-```
+#### 3. **MicroCompCita** (`8091`) — `/cita-compuesto`
+Orquesta el **Proceso 2 (Solicitud de Cita Médica)**: consulta especialidades/médicos, valida paciente y franja `DISPONIBLE`, graba la cita y marca la franja como `RESERVADA`.
+- `POST /cita-compuesto/grabar` — Reserva cita (`idFranja`, `idPaciente`) validando disponibilidad.
+- `GET /cita-compuesto/buscar/{id}` — Devuelve la cita enriquecida con `paciente`, `medico`, `programacion` y `franja`.
+- `GET /cita-compuesto/listar` — Lista todas las citas consolidadas.
+- `GET /cita-compuesto/medicos/especialidades` — Lista las especialidades médicas disponibles.
+- `GET /cita-compuesto/medicos/especialidad/{especialidad}` — Lista los médicos de una especialidad.
 
-#### 3. Grabar Atención Médica Completa (`fecha` y `hora` automáticas, asocia las cestas y las vacía)
-- **Método:** `POST`
-- **URL:** `http://localhost:8036/atencion-compuesto/grabar`
-- **Request Body (JSON):**
-```json
-{
-  "idCita": 1,
-  "idMedico": 1,
-  "idHistoria": 1,
-  "diagnostico": "Faringitis aguda",
-  "tratamiento": "Tratamiento antibiotico oral y reposo medico por 3 dias"
-}
-```
+#### 4. **MicroCompAtencion** (`8092`) — `/atencion-compuesto`
+Orquesta el **Proceso 3 (Atención Médica)**: administra las cestas temporales de medicamentos y análisis, valida cita e historia clínica del paciente, graba la atención médica completa, limpia las cestas y marca la cita como `ATENDIDA`.
+- `POST /atencion-compuesto/cesta-receta/agregar` · `GET /atencion-compuesto/cesta-receta` · `DELETE /atencion-compuesto/cesta-receta/quitar/{idMedicamento}` — Gestión de cesta de medicamentos.
+- `POST /atencion-compuesto/cesta-analisis/agregar` · `GET /atencion-compuesto/cesta-analisis` · `DELETE /atencion-compuesto/cesta-analisis/quitar/{idAnalisis}` — Gestión de cesta de análisis clínicos.
+- `POST /atencion-compuesto/grabar` — Graba la atención (`idCita`, `idMedico`, `diagnostico`, `tratamiento`) junto con las cestas actuales.
+- `GET /atencion-compuesto/buscar/{id}` — Devuelve la atención consolidada con `medico`, `recetaMedica` y `analisisClinicos`.
+- `GET /atencion-compuesto/historia/{idHistoria}` — Lista las atenciones asociadas a una historia clínica.
+- `GET /atencion-compuesto/listar` — Lista todas las atenciones registradas.
 
-#### 4. Consultar Atención Médica Enriquecida por su ID
-- **Método:** `GET`
-- **URL:** `http://localhost:8036/atencion-compuesto/buscar/1`
-- **Request Body:** *(Sin cuerpo)*
-
-#### 5. Consultar Atenciones Médicas por Número de Historia Clínica
-- **Método:** `GET`
-- **URL:** `http://localhost:8036/atencion-compuesto/historia/1`
-- **Request Body:** *(Sin cuerpo)*
-
-#### 6. Listar Todas las Atenciones Médicas
-- **Método:** `GET`
-- **URL:** `http://localhost:8036/atencion-compuesto/listar`
-- **Request Body:** *(Sin cuerpo)*
+#### 5. **MicroCompHistoria** (`8093`) — `/historia-compuesto`
+Orquesta el **Proceso 4 (Historia Clínica)**: valida a la enfermera, registra al paciente en su primera cita (o lo busca por DNI/ID), apertura su historia clínica y consolida su historial de atenciones médicas.
+- `POST /historia-compuesto/grabar` — Registra paciente (si es nuevo) y apertura historia clínica (`idEnfermera` + datos del paciente o `idPaciente`).
+- `GET /historia-compuesto/buscar/{id}` — Devuelve la historia completa con `enfermera`, `paciente` y `atencionesMedicas`.
+- `GET /historia-compuesto/paciente/{idPaciente}` — Busca la historia clínica completa por ID de paciente.
+- `GET /historia-compuesto/listar` — Lista todas las historias clínicas consolidadas.
 
 ---
 
-### Caso 4: Historia Clínica y Registro de Pacientes
+### Nivel 3: Microservicios Atómicos (`atomicos/`)
 
-> **Descripción del negocio:**  
-> Para ser atendido el paciente, la enfermera registra sus datos personales siempre y cuando sea su primera cita médica, generándose de esta manera su historia clínica. Esta contiene el historial de atenciones médicas del paciente; toda esta información se requiere conocer.
+#### 1. **MicroPersonal** (`8010`) — `/personal`
+Gestiona los datos y autenticación del personal administrativo.
+- `POST /personal/validar` — Valida credenciales (`dni`, `password`).
+- `POST /personal/grabar` — Registra personal.
+- `GET /personal/{id}` · `GET /personal/dni/{dni}` · `GET /personal/listar` — Consultas de personal.
+- `PUT /personal/{id}` · `DELETE /personal/{id}` — Actualización y eliminación.
 
-#### 1. Aperturar / Grabar Historia Clínica (retorna `Salida` consolidada con `enfermera`, `paciente` y `atencionesMedicas`)
-- **Método:** `POST`
-- **URL:** `http://localhost:8049/historia-compuesto/grabar`
-- **Request Body (JSON):**
-```json
-{
-  "idEnfermera": 1,
-  "idPaciente": 1
-}
-```
-*(Valida `Enfermera` y `Paciente`, genera el `idHistoria` y `fechaApertura` automáticamente, y devuelve la `Salida` completa).*
+#### 2. **MicroMedico** (`8011`) — `/medicos`
+Catálogo de médicos y especialidades médicas.
+- `POST /medicos/grabar` — Registra un médico.
+- `GET /medicos/{id}` · `GET /medicos/dni/{dni}` · `GET /medicos/listar` — Consultas de médicos.
+- `GET /medicos/especialidades` · `GET /medicos/especialidad/{especialidad}` — Filtro por especialidad.
+- `PUT /medicos/{id}` · `DELETE /medicos/{id}` — Actualización y eliminación.
 
-#### 2. Consultar Historia Clínica Completa por ID de Historia
-- **Método:** `GET`
-- **URL:** `http://localhost:8049/historia-compuesto/buscar/1`
-- **Request Body:** *(Sin cuerpo)*
+#### 3. **MicroProgramacionHorario** (`8012`) — `/programaciones`
+Persiste la cabecera de programación de horarios (`idPersonal`, `idMedico`, `fecha`, `consultorio`, `estado`).
+- `POST /programaciones/grabar` — Crea una programación.
+- `GET /programaciones/{id}` · `GET /programaciones/medico/{idMedico}` · `GET /programaciones/listar` — Consultas.
+- `PUT /programaciones/{id}` · `DELETE /programaciones/{id}` — Actualización y eliminación.
 
-#### 3. Consultar Historia Clínica Completa por ID de Paciente
-- **Método:** `GET`
-- **URL:** `http://localhost:8049/historia-compuesto/paciente/1`
-- **Request Body:** *(Sin cuerpo)*
+#### 4. **MicroFranjaHoraria** (`8013`) — `/franjas`
+Persiste los intervalos horarios (`horaInicio`, `horaFin`, `estado`) asociados a cada programación.
+- `POST /franjas/grabar` — Registra una franja horaria.
+- `GET /franjas/{id}` · `GET /franjas/programacion/{idProgramacion}` · `GET /franjas/disponibles/{idProgramacion}` · `GET /franjas/listar` — Consultas de franjas.
+- `PUT /franjas/{id}/estado/{estado}` · `PUT /franjas/{id}` · `DELETE /franjas/{id}` — Cambio de estado (`DISPONIBLE` / `RESERVADA`), edición y eliminación.
 
-#### 4. Listar Todas las Historias Clínicas
-- **Método:** `GET`
-- **URL:** `http://localhost:8049/historia-compuesto/listar`
-- **Request Body:** *(Sin cuerpo)*
+#### 5. **MicroPaciente** (`8014`) — `/pacientes`
+Gestiona los datos personales de los pacientes.
+- `POST /pacientes/grabar` — Registra un paciente.
+- `GET /pacientes/{id}` · `GET /pacientes/dni/{dni}` · `GET /pacientes/listar` — Consultas por ID, DNI o listado completo.
+- `PUT /pacientes/{id}` · `DELETE /pacientes/{id}` — Actualización y eliminación.
+
+#### 6. **MicroCita** (`8015`) — `/citas`
+Persiste las citas médicas (`idFranja`, `idPaciente`, `estado`).
+- `POST /citas/grabar` — Registra una cita médica.
+- `GET /citas/{id}` · `GET /citas/paciente/{idPaciente}` · `GET /citas/listar` — Consultas de citas.
+- `PUT /citas/{id}/estado/{estado}` · `DELETE /citas/{id}` — Cambio de estado (`RESERVADA` / `ATENDIDA`) y eliminación.
+
+#### 7. **MicroMedicamento** (`8016`) — `/medicamentos`
+Catálogo de medicamentos disponibles para recetas médicas.
+- `POST /medicamentos/grabar` — Registra un medicamento.
+- `GET /medicamentos/{id}` · `GET /medicamentos/listar` — Consulta individual y catálogo completo.
+
+#### 8. **MicroAnalisis** (`8017`) — `/analisis`
+Catálogo de tipos de análisis clínicos disponibles.
+- `POST /analisis/grabar` — Registra un tipo de análisis.
+- `GET /analisis/{id}` · `GET /analisis/listar` — Consulta individual y catálogo completo.
+
+#### 9. **MicroCestaReceta** (`8018`) — `/cesta-receta`
+Cesta temporal en memoria para acumular los medicamentos de una receta antes de grabar la atención.
+- `POST /cesta-receta/agregar` — Agrega medicamento (`idMedicamento`, `nombre`, `dosis`, `cantidad`).
+- `GET /cesta-receta/listar` — Lista los ítems actuales de la cesta.
+- `DELETE /cesta-receta/quitar/{idMedicamento}` · `DELETE /cesta-receta/limpiar` — Quita un ítem o vacía la cesta.
+
+#### 10. **MicroCestaAnalisis** (`8019`) — `/cesta-analisis`
+Cesta temporal en memoria para acumular los análisis clínicos solicitados antes de grabar la atención.
+- `POST /cesta-analisis/agregar` — Agrega análisis (`idAnalisis`, `descripcion`, `tipo`, `indicacion`).
+- `GET /cesta-analisis/listar` — Lista los ítems actuales de la cesta.
+- `DELETE /cesta-analisis/quitar/{idAnalisis}` · `DELETE /cesta-analisis/limpiar` — Quita un ítem o vacía la cesta.
+
+#### 11. **MicroAtencion** (`8020`) — `/atencion`
+Persiste la atención médica (`AtencionMedica`) junto con sus tablas detalle (`DetalleReceta` y `DetalleAnalisis`).
+- `POST /atencion/grabar` — Graba la atención con sus detalles de receta y análisis.
+- `GET /atencion/buscar/{idAtencion}` — Busca una atención por su ID.
+- `GET /atencion/historia/{idHistoria}` — Lista todas las atenciones de una historia clínica.
+- `GET /atencion/listar` — Lista todas las atenciones.
+
+#### 12. **MicroEnfermera** (`8021`) — `/enfermeras`
+Gestiona el catálogo y autenticación de enfermeras.
+- `POST /enfermeras/validar` — Valida credenciales (`dni`, `password`).
+- `POST /enfermeras/grabar` — Registra una enfermera.
+- `GET /enfermeras/{id}` · `GET /enfermeras/dni/{dni}` · `GET /enfermeras/listar` — Consultas de enfermeras.
+
+#### 13. **MicroHistoria** (`8022`) — `/historia`
+Persiste la apertura de historias clínicas (`idEnfermera`, `idPaciente`, `fechaApertura`).
+- `POST /historia/grabar` — Apertura una historia clínica.
+- `GET /historia/buscar/{idHistoria}` · `GET /historia/paciente/{idPaciente}` · `GET /historia/listar` — Consultas por ID, por paciente o listado general.
+
+---
+
+## Flujo Recomendado en el Frontend (`http://localhost:8099/`)
+
+1. **1. Horarios:** Inicia sesión como Personal (ej. DNI `12345678`, clave `123456`), crea la programación para un médico y agrega sus franjas horarias.
+2. **4. Historia Clínica:** Inicia sesión como Enfermera (ej. DNI `44556677`, clave `123456`), registra al paciente (1ra cita) y apertura su historia clínica.
+3. **2. Citas:** Valida al paciente por DNI, consulta horarios disponibles por especialidad y reserva una franja.
+4. **3. Atención:** Selecciona la cita `RESERVADA` (toma automáticamente el médico de la cita), agrega medicamentos/análisis a las cestas si aplica, registra diagnóstico y tratamiento, y graba la atención en la historia clínica.
+5. **Botones JSON (`JSON ID` / `JSON Listar`):** Disponibles en cada pestaña para abrir el JSON directamente en una nueva pestaña.
+
+---
+
+## Estructura del Repositorio
+
+- `CentroMedicoEurekaServer/` — Servidor de descubrimiento (`8761`).
+- `atomicos/` — Los 13 microservicios atómicos con sus bases H2 en `data/`.
+- `compuestos/` — Los 4 compuestos de proceso (`8090`–`8093`) y `MicroCompBase` (`8099`).
+- `logs/` — Logs de ejecución generados por `iniciar-todo.ps1`.
+- `compilar-todo.ps1`, `iniciar-todo.ps1`, `detener-todo.ps1`, `limpiar-todo.ps1` — Automatización completa en PowerShell.

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Centro Médico — Sistema Integrado</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="text-primary fw-bold mb-0">Centro Médico — Sistema Integrado</h4>
+    <button class="btn btn-outline-secondary btn-sm" onclick="cargarCatalogos()">Recargar Catálogos</button>
+  </div>
+
+  <ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#p1" type="button">1. Horarios</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#p2" type="button" onclick="cargarP2()">2. Citas</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#p3" type="button" onclick="cargarP3()">3. Atención</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#p4" type="button">4. Historia Clínica</button></li>
+  </ul>
+
+  <div class="tab-content bg-white p-3 border rounded shadow-sm">
+    <!-- ==================== PROCESO 1 ==================== -->
+    <div class="tab-pane fade show active" id="p1">
+      <div class="border rounded p-2 mb-3 bg-light d-flex flex-wrap gap-2 align-items-center">
+        <strong class="small">Personal:</strong>
+        <span id="p1_user_badge" class="badge bg-secondary">No autenticado</span>
+        <input id="p1_dni_login" class="form-control form-control-sm w-auto" placeholder="DNI (ej. 71234561)" value="71234561">
+        <input id="p1_pwd_login" class="form-control form-control-sm w-auto" type="password" placeholder="Password" value="123456">
+        <button class="btn btn-dark btn-sm" onclick="loginPersonal()">Ingresar</button>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-5">
+          <h6>Nueva Programación</h6>
+          <select id="p1_med" class="form-select form-select-sm mb-2"></select>
+          <input id="p1_fec" class="form-control form-control-sm mb-2" type="date">
+          <input id="p1_con" class="form-control form-control-sm mb-2" placeholder="Consultorio (ej. Consultorio 101)" value="Consultorio 101">
+          <button class="btn btn-primary btn-sm" onclick="grabarProgramacion()">Grabar Programación</button>
+        </div>
+
+        <div class="col-md-7">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-2">
+            <h6 class="mb-0">Horarios Programados</h6>
+            <div class="d-flex gap-1 align-items-center">
+              <button class="btn btn-secondary btn-sm" onclick="listarProgramaciones()">Listar Horarios</button>
+              <input id="p1_json_id" type="number" min="1" class="form-control form-control-sm" style="width:70px" placeholder="ID">
+              <button class="btn btn-outline-dark btn-sm" onclick="abrirJsonId('/programacion/buscar/','p1_json_id')">JSON ID</button>
+              <button class="btn btn-outline-dark btn-sm" onclick="abrirJson('/programacion/listar')">JSON Listar</button>
+            </div>
+          </div>
+          <div class="table-responsive" style="max-height:180px;overflow:auto;">
+            <table class="table table-sm table-bordered small mb-0">
+              <thead class="table-light"><tr><th>ID</th><th>Médico</th><th>Fecha</th><th>Consultorio</th><th>Franjas</th><th></th></tr></thead>
+              <tbody id="p1_tabla"></tbody>
+            </table>
+          </div>
+
+          <div id="p1_franjas_box" class="mt-3 p-2 border rounded d-none">
+            <strong class="small">Franjas de Programación #<span id="p1_prog_sel"></span></strong>
+            <div class="row g-2 my-2">
+              <div class="col"><input id="p1_hi" class="form-control form-control-sm" type="time" step="1" value="08:00:00"></div>
+              <div class="col"><input id="p1_hf" class="form-control form-control-sm" type="time" step="1" value="08:20:00"></div>
+              <div class="col-auto"><button class="btn btn-success btn-sm" onclick="agregarFranja()">+ Agregar Franja</button></div>
+            </div>
+            <ul id="p1_franjas_list" class="list-group list-group-sm small"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PROCESO 2 ==================== -->
+    <div class="tab-pane fade" id="p2">
+      <div class="border rounded p-2 mb-3 bg-light d-flex flex-wrap gap-2 align-items-center">
+        <strong class="small">Validar Paciente (DNI):</strong>
+        <input id="p2_dni" class="form-control form-control-sm w-auto" placeholder="DNI (ej. 12345678)" value="12345678">
+        <button class="btn btn-dark btn-sm" onclick="validarPacienteP2()">Validar</button>
+        <span id="p2_pac_badge" class="badge bg-secondary">Sin validar</span>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-7">
+          <div class="input-group input-group-sm mb-2">
+            <select id="p2_esp" class="form-select"></select>
+            <button class="btn btn-primary" onclick="buscarHorariosPorEsp()">Ver Horarios Disponibles</button>
+          </div>
+          <div class="table-responsive" style="max-height:220px;overflow:auto;">
+            <table class="table table-sm table-bordered small mb-0">
+              <thead class="table-light"><tr><th>Médico</th><th>Fecha / Cons.</th><th>Horario</th><th>Estado</th><th></th></tr></thead>
+              <tbody id="p2_franjas_tabla"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="col-md-5">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-2">
+            <h6 class="mb-0">Citas Registradas</h6>
+            <div class="d-flex gap-1 align-items-center">
+              <button class="btn btn-secondary btn-sm" onclick="listarCitas()">Listar Citas</button>
+              <input id="p2_json_id" type="number" min="1" class="form-control form-control-sm" style="width:70px" placeholder="ID">
+              <button class="btn btn-outline-dark btn-sm" onclick="abrirJsonId('/cita/buscar/','p2_json_id')">JSON ID</button>
+              <button class="btn btn-outline-dark btn-sm" onclick="abrirJson('/cita/listar')">JSON Listar</button>
+            </div>
+          </div>
+          <ul id="p2_citas_list" class="list-group small" style="max-height:220px;overflow:auto;"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PROCESO 3 ==================== -->
+    <div class="tab-pane fade" id="p3">
+      <div class="row g-3 mb-2 align-items-end">
+        <div class="col-md-7">
+          <label class="form-label small fw-bold mb-1">Cita a Atender (RESERVADA)</label>
+          <select id="p3_cita" class="form-select form-select-sm" onchange="actualizarMedicoCita()"></select>
+        </div>
+        <div class="col-md-5">
+          <div class="p-2 border rounded bg-light small">
+            <strong>Médico de la cita:</strong> <span id="p3_med_info" class="text-primary">Seleccione una cita</span>
+          </div>
+        </div>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-4 border-end">
+          <h6>Receta (Cesta)</h6>
+          <select id="p3_medicamento" class="form-select form-select-sm mb-2"></select>
+          <input id="p3_dos" class="form-control form-control-sm mb-2" placeholder="Dosis" value="1 cada 8h por 5 días">
+          <input id="p3_can" class="form-control form-control-sm mb-2" type="number" placeholder="Cantidad" value="15">
+          <button class="btn btn-outline-primary btn-sm mb-2" onclick="agregarReceta()">+ Agregar</button>
+          <ul id="p3_cesta_rec" class="list-group small"></ul>
+        </div>
+        <div class="col-md-4 border-end">
+          <h6>Análisis Clínicos (Cesta)</h6>
+          <select id="p3_analisis" class="form-select form-select-sm mb-2"></select>
+          <input id="p3_ind" class="form-control form-control-sm mb-2" placeholder="Indicación" value="En ayunas 8 horas">
+          <button class="btn btn-outline-primary btn-sm mb-2" onclick="agregarAnalisis()">+ Agregar</button>
+          <ul id="p3_cesta_ana" class="list-group small"></ul>
+        </div>
+        <div class="col-md-4">
+          <h6>Diagnóstico y Tratamiento</h6>
+          <input id="p3_diag" class="form-control form-control-sm mb-2" placeholder="Diagnóstico" value="Faringitis aguda">
+          <textarea id="p3_trat" class="form-control form-control-sm mb-2" rows="2" placeholder="Tratamiento">Reposo e hidratación</textarea>
+          <button class="btn btn-primary btn-sm me-1" onclick="grabarAtencion()">Grabar Atención</button>
+          <button class="btn btn-secondary btn-sm" onclick="api('GET','/atencion/listar')">Listar</button>
+          <div class="input-group input-group-sm mt-2">
+            <input id="p3_json_id" type="number" min="1" class="form-control" placeholder="ID Atención">
+            <button class="btn btn-outline-dark" onclick="abrirJsonId('/atencion/buscar/','p3_json_id')">JSON ID</button>
+            <button class="btn btn-outline-dark" onclick="abrirJson('/atencion/listar')">JSON Listar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PROCESO 4 ==================== -->
+    <div class="tab-pane fade" id="p4">
+      <div class="border rounded p-2 mb-3 bg-light d-flex flex-wrap gap-2 align-items-center">
+        <strong class="small">Enfermera:</strong>
+        <span id="p4_enf_badge" class="badge bg-secondary">No autenticada</span>
+        <input id="p4_dni_login" class="form-control form-control-sm w-auto" placeholder="DNI (ej. 44556677)" value="44556677">
+        <input id="p4_pwd_login" class="form-control form-control-sm w-auto" type="password" placeholder="Password" value="123456">
+        <button class="btn btn-dark btn-sm" onclick="loginEnfermera()">Ingresar</button>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <h6>Registrar Paciente (1ra Cita) y Aperturar Historia</h6>
+          <input id="p4_nom" class="form-control form-control-sm mb-2" placeholder="Nombre completo">
+          <div class="row g-2 mb-2">
+            <div class="col"><input id="p4_dni" class="form-control form-control-sm" placeholder="DNI"></div>
+            <div class="col">
+              <select id="p4_gen" class="form-select form-select-sm">
+                <option value="MASCULINO">MASCULINO</option>
+                <option value="FEMENINO">FEMENINO</option>
+              </select>
+            </div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col"><input id="p4_tel" class="form-control form-control-sm" placeholder="Teléfono"></div>
+            <div class="col"><input id="p4_fn" class="form-control form-control-sm" type="date"></div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="grabarHistoria()">Registrar y Aperturar</button>
+        </div>
+        <div class="col-md-6">
+          <h6>Consultar Historia Clínica</h6>
+          <div class="input-group input-group-sm mb-2">
+            <input id="p4_dni_bus" class="form-control" placeholder="DNI del paciente (ej. 12345678)">
+            <button class="btn btn-outline-primary" onclick="buscarHistoriaPorDni()">Buscar por DNI</button>
+          </div>
+          <button class="btn btn-secondary btn-sm mb-2" onclick="api('GET','/historia/listar')">Listar Todas las Historias</button>
+          <div class="input-group input-group-sm">
+            <input id="p4_json_id" type="number" min="1" class="form-control" placeholder="ID Historia">
+            <button class="btn btn-outline-dark" onclick="abrirJsonId('/historia/buscar/','p4_json_id')">JSON ID</button>
+            <button class="btn btn-outline-dark" onclick="abrirJson('/historia/listar')">JSON Listar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-3">
+    <div class="d-flex justify-content-between align-items-center mb-1">
+      <strong class="small text-muted">Respuesta del Servidor:</strong>
+      <span id="status" class="badge bg-secondary">Listo</span>
+    </div>
+    <pre id="out" class="bg-dark text-light p-3 rounded small" style="max-height: 280px; overflow: auto;">{}</pre>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const v = id => document.getElementById(id).value;
+let personalActual = null, enfermeraActual = null, pacienteP2 = null, progSeleccionada = null;
+
+async function api(method, path, body) {
+  const st = document.getElementById('status'), out = document.getElementById('out');
+  st.className = 'badge bg-warning text-dark'; st.textContent = 'Cargando...';
+  const res = await fetch('/base-compuesto' + path, {
+    method, headers: body ? {'Content-Type':'application/json'} : {}, body: body ? JSON.stringify(body) : undefined
+  });
+  const text = await res.text();
+  st.className = res.ok ? 'badge bg-success' : 'badge bg-danger';
+  st.textContent = 'HTTP ' + res.status;
+  let data = null;
+  try { data = JSON.parse(text); out.textContent = JSON.stringify(data, null, 2); } catch { out.textContent = text; }
+  return { ok: res.ok, data };
+}
+
+function abrirJson(path) {
+  window.open('/base-compuesto' + path, '_blank');
+}
+function abrirJsonId(basePath, inputId) {
+  const id = v(inputId).trim();
+  if (!id) return alert('Ingresa un ID');
+  abrirJson(basePath + encodeURIComponent(id));
+}
+
+async function cargarCatalogos() {
+  const r = await api('GET', '/medicos');
+  if (r.ok && Array.isArray(r.data)) {
+    const opts = r.data.map(m => `<option value="${m.idMedico}">${m.nombre} (${m.especialidad})</option>`).join('');
+    document.getElementById('p1_med').innerHTML = opts || '<option value="">-- Sin médicos en H2 --</option>';
+  }
+  document.getElementById('p1_fec').valueAsDate = new Date();
+}
+
+// --- P1 ---
+async function loginPersonal() {
+  const r = await api('POST', '/personal/validar', { dni: v('p1_dni_login'), password: v('p1_pwd_login') });
+  const b = document.getElementById('p1_user_badge');
+  if (r.ok && r.data) { personalActual = r.data; b.className='badge bg-success'; b.textContent=`${r.data.nombre} (ID ${r.data.idPersonal})`; }
+  else { personalActual = null; b.className='badge bg-danger'; b.textContent='Credenciales inválidas'; }
+}
+async function grabarProgramacion() {
+  if (!personalActual) return alert('Primero inicia sesión como Personal');
+  const r = await api('POST', '/programacion/grabar', { idPersonal: personalActual.idPersonal, idMedico: +v('p1_med'), fecha: v('p1_fec'), consultorio: v('p1_con') });
+  if (r.ok) { await listarProgramaciones(); if (r.data?.idProgramacion) seleccionarProg(r.data); }
+}
+async function listarProgramaciones() {
+  const r = await api('GET', '/programacion/listar');
+  if (!r.ok || !Array.isArray(r.data)) return;
+  window._progs = r.data;
+  document.getElementById('p1_tabla').innerHTML = r.data.map(p => `
+    <tr><td>${p.idProgramacion}</td><td>${p.medico?.nombre || ''}</td><td>${p.fecha}</td><td>${p.consultorio}</td>
+    <td>${(p.franjasHorarias||[]).length}</td>
+    <td><button class="btn btn-outline-primary btn-sm py-0" onclick="seleccionarProgById(${p.idProgramacion})">Franjas</button></td></tr>`).join('');
+}
+function seleccionarProgById(id) { const p = (window._progs||[]).find(x => x.idProgramacion === id); if (p) seleccionarProg(p); }
+function seleccionarProg(p) {
+  progSeleccionada = p.idProgramacion;
+  document.getElementById('p1_prog_sel').textContent = p.idProgramacion;
+  document.getElementById('p1_franjas_box').classList.remove('d-none');
+  document.getElementById('p1_franjas_list').innerHTML = (p.franjasHorarias||[]).map(f => `
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      <span>#${f.idFranja}: ${f.horaInicio} - ${f.horaFin} (${f.estado})</span>
+      <button class="btn btn-outline-danger btn-sm py-0" onclick="quitarFranja(${f.idFranja})">Quitar</button>
+    </li>`).join('') || '<li class="list-group-item text-muted">Sin franjas</li>';
+}
+async function agregarFranja() {
+  const r = await api('POST', '/programacion/agregarFranja', { idProgramacion: progSeleccionada, horaInicio: v('p1_hi'), horaFin: v('p1_hf') });
+  if (r.ok && r.data) { seleccionarProg(r.data); listarProgramaciones(); }
+}
+async function quitarFranja(id) {
+  const r = await api('DELETE', '/programacion/quitarFranja/' + id);
+  if (r.ok && r.data) { seleccionarProg(r.data); listarProgramaciones(); }
+}
+
+// --- P2 ---
+async function cargarP2() {
+  const r = await api('GET', '/cita/medicos/especialidades');
+  if (r.ok && Array.isArray(r.data)) document.getElementById('p2_esp').innerHTML = r.data.map(e => `<option value="${e}">${e}</option>`).join('');
+}
+async function validarPacienteP2() {
+  const r = await api('GET', '/paciente/dni/' + v('p2_dni'));
+  const b = document.getElementById('p2_pac_badge');
+  if (r.ok && r.data) { pacienteP2 = r.data; b.className='badge bg-success'; b.textContent=`${r.data.nombre} (ID ${r.data.idPaciente})`; }
+  else { pacienteP2 = null; b.className='badge bg-danger'; b.textContent='No encontrado (registrar en P4)'; }
+}
+async function buscarHorariosPorEsp() {
+  const r = await api('GET', '/programacion/especialidad/' + encodeURIComponent(v('p2_esp')));
+  if (!r.ok || !Array.isArray(r.data)) return;
+  let rows = '';
+  r.data.forEach(p => (p.franjasHorarias||[]).forEach(f => {
+    const disp = f.estado === 'DISPONIBLE';
+    rows += `<tr><td>${p.medico?.nombre||''}</td><td>${p.fecha} / ${p.consultorio}</td><td>${f.horaInicio}-${f.horaFin}</td>
+      <td><span class="badge ${disp?'bg-success':'bg-secondary'}">${f.estado}</span></td>
+      <td>${disp?`<button class="btn btn-primary btn-sm py-0" onclick="reservarCita(${f.idFranja})">Reservar</button>`:''}</td></tr>`;
+  }));
+  document.getElementById('p2_franjas_tabla').innerHTML = rows || '<tr><td colspan="5">Sin horarios</td></tr>';
+}
+async function reservarCita(idFranja) {
+  if (!pacienteP2) return alert('Primero valida al paciente por DNI');
+  const r = await api('POST', '/cita/grabar', { idFranja, idPaciente: pacienteP2.idPaciente });
+  if (r.ok) { buscarHorariosPorEsp(); listarCitas(); }
+}
+async function listarCitas() {
+  const r = await api('GET', '/cita/listar');
+  if (r.ok && Array.isArray(r.data)) {
+    document.getElementById('p2_citas_list').innerHTML = r.data.map(c =>
+      `<li class="list-group-item">#${c.idCita} — ${c.paciente?.nombre||''} con ${c.medico?.nombre||''} [${c.estado}]</li>`).join('');
+  }
+}
+
+// --- P3 ---
+let citasP3 = [];
+async function cargarP3() {
+  const [citas, meds, anas] = await Promise.all([api('GET','/cita/listar'), api('GET','/medicamentos'), api('GET','/analisis')]);
+  if (citas.ok && Array.isArray(citas.data)) {
+    citasP3 = citas.data.filter(c => c.estado === 'RESERVADA');
+    document.getElementById('p3_cita').innerHTML = citasP3
+      .map(c => `<option value="${c.idCita}">Cita #${c.idCita} — ${c.paciente?.nombre||''} (${c.franja?.horaInicio||''})</option>`).join('')
+      || '<option value="">-- Sin citas RESERVADA --</option>';
+    actualizarMedicoCita();
+  }
+  if (meds.ok && Array.isArray(meds.data)) {
+    document.getElementById('p3_medicamento').innerHTML = meds.data
+      .map(m => `<option value="${m.idMedicamento}">${m.nombre} (${m.presentacion})</option>`).join('')
+      || '<option value="">-- Sin medicamentos en H2 --</option>';
+  }
+  if (anas.ok && Array.isArray(anas.data)) {
+    document.getElementById('p3_analisis').innerHTML = anas.data
+      .map(a => `<option value="${a.idAnalisis}">${a.descripcion} (${a.tipo})</option>`).join('')
+      || '<option value="">-- Sin análisis en H2 --</option>';
+  }
+  refrescarCestas();
+}
+function actualizarMedicoCita() {
+  const idCita = +v('p3_cita');
+  const cita = citasP3.find(c => c.idCita === idCita);
+  document.getElementById('p3_med_info').textContent = cita?.medico
+    ? `${cita.medico.nombre} (${cita.medico.especialidad})`
+    : 'No disponible';
+}
+async function refrescarCestas() {
+  const [r, a] = await Promise.all([api('GET','/atencion/cesta-receta'), api('GET','/atencion/cesta-analisis')]);
+  document.getElementById('p3_cesta_rec').innerHTML = (r.data||[]).map(x => `<li class="list-group-item d-flex justify-content-between">${x.nombre} (${x.cantidad})<button class="btn btn-sm text-danger py-0" onclick="quitarReceta(${x.idMedicamento})">x</button></li>`).join('');
+  document.getElementById('p3_cesta_ana').innerHTML = (a.data||[]).map(x => `<li class="list-group-item d-flex justify-content-between">${x.descripcion}<button class="btn btn-sm text-danger py-0" onclick="quitarAnalisis(${x.idAnalisis})">x</button></li>`).join('');
+}
+async function agregarReceta() { await api('POST','/atencion/cesta-receta/agregar',{idMedicamento:+v('p3_medicamento'),dosis:v('p3_dos'),cantidad:+v('p3_can')}); refrescarCestas(); }
+async function quitarReceta(id) { await api('DELETE','/atencion/cesta-receta/quitar/'+id); refrescarCestas(); }
+async function agregarAnalisis() { await api('POST','/atencion/cesta-analisis/agregar',{idAnalisis:+v('p3_analisis'),indicacion:v('p3_ind')}); refrescarCestas(); }
+async function quitarAnalisis(id) { await api('DELETE','/atencion/cesta-analisis/quitar/'+id); refrescarCestas(); }
+async function grabarAtencion() {
+  const idCita = +v('p3_cita');
+  const cita = citasP3.find(c => c.idCita === idCita);
+  if (!cita || !cita.medico) return alert('Selecciona una cita válida');
+  const r = await api('POST','/atencion/grabar',{idCita, idMedico: cita.medico.idMedico, diagnostico:v('p3_diag'), tratamiento:v('p3_trat')});
+  if (r.ok) cargarP3();
+}
+
+// --- P4 ---
+async function loginEnfermera() {
+  const r = await api('POST', '/enfermera/validar', { dni: v('p4_dni_login'), password: v('p4_pwd_login') });
+  const b = document.getElementById('p4_enf_badge');
+  if (r.ok && r.data) { enfermeraActual = r.data; b.className='badge bg-success'; b.textContent=`${r.data.nombre} (ID ${r.data.idEnfermera})`; }
+  else { enfermeraActual = null; b.className='badge bg-danger'; b.textContent='Credenciales inválidas'; }
+}
+async function grabarHistoria() {
+  if (!enfermeraActual) return alert('Primero inicia sesión como Enfermera');
+  await api('POST', '/historia/grabar', { idEnfermera: enfermeraActual.idEnfermera, nombre: v('p4_nom'), dni: v('p4_dni'), genero: v('p4_gen'), telefono: v('p4_tel'), fechaNacimiento: v('p4_fn') });
+}
+async function buscarHistoriaPorDni() {
+  const p = await api('GET', '/paciente/dni/' + v('p4_dni_bus'));
+  if (p.ok && p.data?.idPaciente) await api('GET', '/historia/paciente/' + p.data.idPaciente);
+}
+
+cargarCatalogos();
+</script>
+</body>
+</html>
