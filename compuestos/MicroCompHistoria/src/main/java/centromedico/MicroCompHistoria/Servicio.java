@@ -30,36 +30,28 @@ public class Servicio {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "La enfermera no existe: " + ent.getIdEnfermera());
         }
 
-        // Resolver paciente: por idPaciente o registrando/buscando por DNI si es primera cita
+        // Resolver paciente buscando por DNI o registrándolo si es su primera cita
+        if (ent.getDni() == null || ent.getDni().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El DNI del paciente es obligatorio");
+        }
         Paciente paciente = null;
-        if (ent.getIdPaciente() != null) {
-            try {
-                paciente = rt.getForObject("http://MicroPaciente/pacientes/" + ent.getIdPaciente(), Paciente.class);
-            } catch (Exception ignored) {}
-            if (paciente == null) {
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "El paciente no existe: " + ent.getIdPaciente());
-            }
-        } else if (ent.getDni() != null && !ent.getDni().isBlank()) {
-            try {
-                paciente = rt.getForObject("http://MicroPaciente/pacientes/dni/" + ent.getDni().trim(), Paciente.class);
-            } catch (Exception ignored) {}
+        try {
+            paciente = rt.getForObject("http://MicroPaciente/pacientes/dni/" + ent.getDni().trim(), Paciente.class);
+        } catch (Exception ignored) {}
 
-            if (paciente == null) {
-                if (ent.getNombre() == null || ent.getNombre().isBlank()) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El nombre es obligatorio para registrar un paciente nuevo");
-                }
-                Paciente nuevoPaciente = new Paciente(
-                        null,
-                        ent.getNombre().trim(),
-                        ent.getDni().trim(),
-                        ent.getGenero(),
-                        ent.getTelefono(),
-                        ent.getFechaNacimiento()
-                );
-                paciente = rt.postForObject("http://MicroPaciente/pacientes/grabar", nuevoPaciente, Paciente.class);
+        if (paciente == null) {
+            if (ent.getNombre() == null || ent.getNombre().isBlank()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El nombre es obligatorio para registrar un paciente nuevo");
             }
-        } else {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe enviar idPaciente o los datos del paciente (dni, nombre)");
+            Paciente nuevoPaciente = new Paciente(
+                    null,
+                    ent.getNombre().trim(),
+                    ent.getDni().trim(),
+                    ent.getGenero(),
+                    ent.getTelefono(),
+                    ent.getFechaNacimiento()
+            );
+            paciente = rt.postForObject("http://MicroPaciente/pacientes/grabar", nuevoPaciente, Paciente.class);
         }
 
         if (paciente == null || paciente.getIdPaciente() == null) {
