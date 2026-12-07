@@ -16,11 +16,11 @@ $proyectos = @(
     "atomicos\MicroAtencion",
     "atomicos\MicroEnfermera",
     "atomicos\MicroHistoria",
+    "atomicos\MicroCestaFranja",
     "compuestos\MicroCompProgramacionHorario",
     "compuestos\MicroCompCita",
     "compuestos\MicroCompAtencion",
-    "compuestos\MicroCompHistoria",
-    "compuestos\MicroCompBase"
+    "compuestos\MicroCompHistoria"
 )
 
 Write-Host "Limpiando carpetas target/ de los 19 microservicios (sin tocar data/)..." -ForegroundColor Cyan

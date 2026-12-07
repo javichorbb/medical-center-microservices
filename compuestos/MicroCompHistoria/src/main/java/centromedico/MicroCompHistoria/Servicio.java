@@ -201,12 +201,12 @@ public class Servicio {
 
                 resultado.add(new AtencionMedica(
                         toLong(at.get("idAtencion")),
-                        toLong(at.get("idCita")),
                         toLong(at.get("idHistoria")),
                         toLocalDate(at.get("fecha")),
                         toLocalTime(at.get("hora")),
                         toStr(at.get("diagnostico")),
                         toStr(at.get("tratamiento")),
+                        buscarCitaResumen(toLong(at.get("idCita"))),
                         medico,
                         receta,
                         analisis));
@@ -215,6 +215,41 @@ public class Servicio {
         } catch (Exception e) {
             return List.of();
         }
+    }
+
+    private Cita buscarCitaResumen(Long idCita) {
+        if (idCita == null) return null;
+        try {
+            Map<?, ?> c = rt.getForObject("http://MicroCompCita/cita-compuesto/buscar/" + idCita, Map.class);
+            if (c == null) return null;
+            Map<?, ?> prog = c.get("programacion") instanceof Map<?, ?> m ? m : null;
+            Map<?, ?> fr = c.get("franja") instanceof Map<?, ?> m ? m : null;
+            return new Cita(
+                    idCita,
+                    prog != null ? toStr(prog.get("fecha")) : null,
+                    prog != null ? toStr(prog.get("consultorio")) : null,
+                    fr != null ? toStr(fr.get("horaInicio")) : null,
+                    fr != null ? toStr(fr.get("horaFin")) : null,
+                    toStr(c.get("estado"))
+            );
+        } catch (Exception ignored) {
+            return new Cita(idCita, null, null, null, null, null);
+        }
+    }
+
+    public Object validarEnfermera(Map<String, Object> ent) {
+        return rt.postForObject("http://MicroEnfermera/enfermeras/validar", ent, Object.class);
+    }
+
+    public Salida buscarPorDni(String dni) {
+        Paciente p = null;
+        try {
+            p = rt.getForObject("http://MicroPaciente/pacientes/dni/" + dni, Paciente.class);
+        } catch (Exception ignored) {}
+        if (p == null || p.getIdPaciente() == null) {
+            return null;
+        }
+        return buscarPorPaciente(p.getIdPaciente());
     }
 
     private Long toLong(Object val) { return val instanceof Number n ? n.longValue() : null; }

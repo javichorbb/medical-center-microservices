@@ -1,9 +1,11 @@
 package centromedico.MicroCompCita;
 
 import java.util.List;
+import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+@CrossOrigin("*")
 @RestController
 @RequestMapping("/cita-compuesto")
 public class Control {
@@ -34,5 +36,10 @@ public class Control {
     @GetMapping("/medicos/especialidad/{especialidad}")
     public List<Medico> listarMedicosPorEspecialidad(@PathVariable String especialidad) {
         return servicio.listarMedicosPorEspecialidad(especialidad);
+    }
+
+    @GetMapping("/paciente/dni/{dni}")
+    public Map<String, Object> buscarPacientePorDni(@PathVariable String dni) {
+        return servicio.buscarPacientePorDni(dni);
     }
 }

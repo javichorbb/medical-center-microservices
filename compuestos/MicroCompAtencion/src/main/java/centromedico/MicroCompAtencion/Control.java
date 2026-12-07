@@ -4,6 +4,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+@CrossOrigin("*")
 @RestController
 @RequestMapping("/atencion-compuesto")
 public class Control {
@@ -59,5 +60,15 @@ public class Control {
     @GetMapping("/listar")
     public List<Salida> listarTodas() {
         return servicio.listarTodas();
+    }
+
+    @GetMapping("/medicamentos")
+    public List<?> listarMedicamentos() {
+        return servicio.listarMedicamentos();
+    }
+
+    @GetMapping("/analisis")
+    public List<?> listarAnalisis() {
+        return servicio.listarAnalisis();
     }
 }

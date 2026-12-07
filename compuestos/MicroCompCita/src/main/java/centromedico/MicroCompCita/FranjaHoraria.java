@@ -5,7 +5,6 @@ import java.time.LocalTime;
 public class FranjaHoraria {
 
     private Long idFranja;
-    private Long idProgramacion;
     private LocalTime horaInicio;
     private LocalTime horaFin;
     private String estado;
@@ -13,51 +12,19 @@ public class FranjaHoraria {
     public FranjaHoraria() {
     }
 
-    public FranjaHoraria(Long idFranja, Long idProgramacion, LocalTime horaInicio, LocalTime horaFin, String estado) {
+    public FranjaHoraria(Long idFranja, LocalTime horaInicio, LocalTime horaFin, String estado) {
         this.idFranja = idFranja;
-        this.idProgramacion = idProgramacion;
         this.horaInicio = horaInicio;
         this.horaFin = horaFin;
         this.estado = estado;
     }
 
-    public Long getIdFranja() {
-        return idFranja;
-    }
-
-    public void setIdFranja(Long idFranja) {
-        this.idFranja = idFranja;
-    }
-
-    public Long getIdProgramacion() {
-        return idProgramacion;
-    }
-
-    public void setIdProgramacion(Long idProgramacion) {
-        this.idProgramacion = idProgramacion;
-    }
-
-    public LocalTime getHoraInicio() {
-        return horaInicio;
-    }
-
-    public void setHoraInicio(LocalTime horaInicio) {
-        this.horaInicio = horaInicio;
-    }
-
-    public LocalTime getHoraFin() {
-        return horaFin;
-    }
-
-    public void setHoraFin(LocalTime horaFin) {
-        this.horaFin = horaFin;
-    }
-
-    public String getEstado() {
-        return estado;
-    }
-
-    public void setEstado(String estado) {
-        this.estado = estado;
-    }
+    public Long getIdFranja() { return idFranja; }
+    public void setIdFranja(Long idFranja) { this.idFranja = idFranja; }
+    public LocalTime getHoraInicio() { return horaInicio; }
+    public void setHoraInicio(LocalTime horaInicio) { this.horaInicio = horaInicio; }
+    public LocalTime getHoraFin() { return horaFin; }
+    public void setHoraFin(LocalTime horaFin) { this.horaFin = horaFin; }
+    public String getEstado() { return estado; }
+    public void setEstado(String estado) { this.estado = estado; }
 }

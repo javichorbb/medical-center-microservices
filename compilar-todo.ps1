@@ -15,11 +15,11 @@ $proyectos = @(
     "atomicos\MicroAtencion",
     "atomicos\MicroEnfermera",
     "atomicos\MicroHistoria",
+    "atomicos\MicroCestaFranja",
     "compuestos\MicroCompProgramacionHorario",
     "compuestos\MicroCompCita",
     "compuestos\MicroCompAtencion",
-    "compuestos\MicroCompHistoria",
-    "compuestos\MicroCompBase"
+    "compuestos\MicroCompHistoria"
 )
 
 Write-Host "Compilando los 19 microservicios (.jar)..." -ForegroundColor Cyan

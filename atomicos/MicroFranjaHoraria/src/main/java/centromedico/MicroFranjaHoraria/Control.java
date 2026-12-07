@@ -26,26 +26,6 @@ public class Control {
         return servicio.listar();
     }
 
-    @GetMapping("/programacion/{idProgramacion}")
-    public List<FranjaHoraria> listarPorProgramacion(@PathVariable Long idProgramacion) {
-        return servicio.listarPorProgramacion(idProgramacion);
-    }
-
-    @GetMapping("/disponibles/{idProgramacion}")
-    public List<FranjaHoraria> listarDisponibles(@PathVariable Long idProgramacion) {
-        return servicio.listarDisponibles(idProgramacion);
-    }
-
-    @PutMapping("/{id}/estado/{estado}")
-    public FranjaHoraria actualizarEstado(@PathVariable Long id, @PathVariable String estado) {
-        return servicio.actualizarEstado(id, estado);
-    }
-
-    @PutMapping("/{id}")
-    public FranjaHoraria actualizar(@PathVariable Long id, @RequestBody FranjaHoraria f) {
-        return servicio.actualizar(id, f);
-    }
-
     @DeleteMapping("/{id}")
     public void eliminar(@PathVariable Long id) {
         servicio.eliminar(id);

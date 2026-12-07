@@ -1,9 +1,11 @@
 package centromedico.MicroCompHistoria;
 
 import java.util.List;
+import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+@CrossOrigin("*")
 @RestController
 @RequestMapping("/historia-compuesto")
 public class Control {
@@ -29,5 +31,15 @@ public class Control {
     @GetMapping("/listar")
     public List<Salida> listarTodas() {
         return servicio.listarTodas();
+    }
+
+    @PostMapping("/enfermera/validar")
+    public Object validarEnfermera(@RequestBody Map<String, Object> ent) {
+        return servicio.validarEnfermera(ent);
+    }
+
+    @GetMapping("/paciente/dni/{dni}")
+    public Salida buscarPorDni(@PathVariable String dni) {
+        return servicio.buscarPorDni(dni);
     }
 }

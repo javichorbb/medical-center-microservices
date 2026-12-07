@@ -26,9 +26,9 @@ public class Control {
         return servicio.listar();
     }
 
-    @GetMapping("/paciente/{idPaciente}")
-    public List<CitaMedica> listarPorPaciente(@PathVariable Long idPaciente) {
-        return servicio.listarPorPaciente(idPaciente);
+    @GetMapping("/historia/{idHistoria}")
+    public List<CitaMedica> listarPorHistoria(@PathVariable Long idHistoria) {
+        return servicio.listarPorHistoria(idHistoria);
     }
 
     @PutMapping("/{id}/estado/{estado}")

@@ -2,10 +2,14 @@ package centromedico.MicroCompProgramacionHorario;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class Servicio {
@@ -13,124 +17,101 @@ public class Servicio {
     @Autowired
     private RestTemplate rt;
 
+    public List<?> agregarFranjaCesta(Entrada ent) {
+        if (ent == null || ent.getIdFranja() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idFranja es obligatorio");
+        }
+        FranjaHoraria franja = null;
+        try {
+            franja = rt.getForObject("http://MicroFranjaHoraria/franjas/" + ent.getIdFranja(), FranjaHoraria.class);
+        } catch (Exception ignored) {}
+        if (franja == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "La franja no existe en catálogo: " + ent.getIdFranja());
+        }
+        Map<String, Object> item = new HashMap<>();
+        item.put("idFranja", franja.getIdFranja());
+        item.put("horaInicio", franja.getHoraInicio());
+        item.put("horaFin", franja.getHoraFin());
+        return rt.postForObject("http://MicroCestaFranja/cesta-franja/agregar", item, List.class);
+    }
+
+    public List<?> verCestaFranja() {
+        List<?> cesta = rt.getForObject("http://MicroCestaFranja/cesta-franja/listar", List.class);
+        return cesta != null ? cesta : List.of();
+    }
+
+    public List<?> quitarFranjaCesta(Long idFranja) {
+        rt.delete("http://MicroCestaFranja/cesta-franja/quitar/" + idFranja);
+        return verCestaFranja();
+    }
+
     public Salida grabarProgramacion(Entrada ent) {
         if (ent == null || ent.getIdPersonal() == null || ent.getIdMedico() == null
                 || ent.getFecha() == null || ent.getConsultorio() == null || ent.getConsultorio().isBlank()) {
-            return null;
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Complete todos los campos de la programación");
         }
 
         Personal personal = null;
         try {
             personal = rt.getForObject("http://MicroPersonal/personal/" + ent.getIdPersonal(), Personal.class);
-        } catch (Exception e) {
-            System.err.println("Error al validar personal: " + e.getMessage());
-        }
+        } catch (Exception ignored) {}
         if (personal == null) {
-            return null;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Personal no encontrado: " + ent.getIdPersonal());
         }
 
         Medico medico = null;
         try {
             medico = rt.getForObject("http://MicroMedico/medicos/" + ent.getIdMedico(), Medico.class);
-        } catch (Exception e) {
-            System.err.println("Error al validar medico: " + e.getMessage());
-        }
-        if (medico == null) {
-            return null;
-        }
-
-        ProgramacionHorario nuevaProg = new ProgramacionHorario(
-                null,
-                ent.getIdPersonal(),
-                ent.getIdMedico(),
-                ent.getFecha(),
-                ent.getConsultorio().trim(),
-                "ACTIVO"
-        );
-
-        ProgramacionHorario progGuardada = null;
-        try {
-            progGuardada = rt.postForObject(
-                    "http://MicroProgramacionHorario/programaciones/grabar",
-                    nuevaProg,
-                    ProgramacionHorario.class
-            );
-        } catch (Exception e) {
-            System.err.println("Error al grabar programacion: " + e.getMessage());
-            return null;
-        }
-
-        if (progGuardada == null) {
-            return null;
-        }
-
-        return armarSalida(progGuardada, personal, medico);
-    }
-
-    public Salida agregarFranja(Entrada ent) {
-        if (ent == null || ent.getIdProgramacion() == null
-                || ent.getHoraInicio() == null || ent.getHoraFin() == null) {
-            return null;
-        }
-
-        // Validar que exista el idProgramacion en MicroProgramacionHorario
-        ProgramacionHorario prog = null;
-        try {
-            prog = rt.getForObject(
-                    "http://MicroProgramacionHorario/programaciones/" + ent.getIdProgramacion(),
-                    ProgramacionHorario.class
-            );
-        } catch (Exception e) {
-            System.err.println("Error al validar programacion: " + e.getMessage());
-        }
-        if (prog == null) {
-            return null;
-        }
-
-        // Registrar franja en MicroFranjaHoraria (valida máx 20 min y cero traslapes)
-        FranjaHoraria nuevaFranja = new FranjaHoraria(
-                null,
-                ent.getIdProgramacion(),
-                ent.getHoraInicio(),
-                ent.getHoraFin(),
-                "DISPONIBLE"
-        );
-        rt.postForObject("http://MicroFranjaHoraria/franjas/grabar", nuevaFranja, FranjaHoraria.class);
-
-        return armarSalida(prog, null, null);
-    }
-
-    public Salida quitarFranja(Long idFranja) {
-        if (idFranja == null || idFranja <= 0) {
-            return null;
-        }
-        FranjaHoraria franja = null;
-        try {
-            franja = rt.getForObject("http://MicroFranjaHoraria/franjas/" + idFranja, FranjaHoraria.class);
         } catch (Exception ignored) {}
-        if (franja == null) {
-            return null;
+        if (medico == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Médico no encontrado: " + ent.getIdMedico());
         }
-        rt.delete("http://MicroFranjaHoraria/franjas/" + idFranja);
-        return verSalida(franja.getIdProgramacion());
+
+        FranjaHoraria[] cesta = rt.getForObject("http://MicroCestaFranja/cesta-franja/listar", FranjaHoraria[].class);
+        if (cesta == null || cesta.length == 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe agregar al menos una franja horaria en la cesta");
+        }
+
+        List<Map<String, Object>> detalles = new ArrayList<>();
+        for (FranjaHoraria f : cesta) {
+            Map<String, Object> d = new HashMap<>();
+            d.put("idFranja", f.getIdFranja());
+            d.put("estado", "DISPONIBLE");
+            detalles.add(d);
+        }
+
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("idPersonal", ent.getIdPersonal());
+        payload.put("idMedico", ent.getIdMedico());
+        payload.put("fecha", ent.getFecha());
+        payload.put("consultorio", ent.getConsultorio().trim());
+        payload.put("estado", "ACTIVO");
+        payload.put("detalles", detalles);
+
+        ProgramacionHorario progGuardada = rt.postForObject(
+                "http://MicroProgramacionHorario/programaciones/grabar",
+                payload,
+                ProgramacionHorario.class
+        );
+        if (progGuardada == null) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo grabar la programación");
+        }
+
+        rt.delete("http://MicroCestaFranja/cesta-franja/limpiar");
+        return armarSalida(progGuardada, personal, medico);
     }
 
     public Salida verSalida(Long idProgramacion) {
         if (idProgramacion == null || idProgramacion <= 0) {
             return null;
         }
-
         ProgramacionHorario prog = null;
         try {
             prog = rt.getForObject(
                     "http://MicroProgramacionHorario/programaciones/" + idProgramacion,
                     ProgramacionHorario.class
             );
-        } catch (Exception e) {
-            System.err.println("Error al buscar programacion: " + e.getMessage());
-            return null;
-        }
-
+        } catch (Exception ignored) {}
         return prog != null ? armarSalida(prog, null, null) : null;
     }
 
@@ -157,9 +138,7 @@ public class Servicio {
                     }
                 }
             }
-        } catch (Exception e) {
-            System.err.println("Error al listar por especialidad: " + e.getMessage());
-        }
+        } catch (Exception ignored) {}
         return resultado;
     }
 
@@ -178,10 +157,22 @@ public class Servicio {
                     }
                 }
             }
-        } catch (Exception e) {
-            System.err.println("Error al listar todas las programaciones: " + e.getMessage());
-        }
+        } catch (Exception ignored) {}
         return resultado;
+    }
+
+    public Object validarPersonal(Map<String, Object> ent) {
+        return rt.postForObject("http://MicroPersonal/personal/validar", ent, Object.class);
+    }
+
+    public List<?> listarMedicos() {
+        List<?> res = rt.getForObject("http://MicroMedico/medicos/listar", List.class);
+        return res != null ? res : List.of();
+    }
+
+    public List<?> listarCatalogoFranjas() {
+        List<?> res = rt.getForObject("http://MicroFranjaHoraria/franjas/listar", List.class);
+        return res != null ? res : List.of();
     }
 
     private Salida armarSalida(ProgramacionHorario prog, Personal personalPreCargado, Medico medicoPreCargado) {
@@ -199,14 +190,25 @@ public class Servicio {
             } catch (Exception ignored) {}
         }
 
-        List<FranjaHoraria> franjas = List.of();
+        List<FranjaHoraria> franjas = new ArrayList<>();
         try {
-            FranjaHoraria[] franjasArray = rt.getForObject(
-                    "http://MicroFranjaHoraria/franjas/programacion/" + prog.getIdProgramacion(),
-                    FranjaHoraria[].class
+            @SuppressWarnings("unchecked")
+            Map<String, Object>[] detalles = rt.getForObject(
+                    "http://MicroProgramacionHorario/programaciones/" + prog.getIdProgramacion() + "/detalles",
+                    Map[].class
             );
-            if (franjasArray != null) {
-                franjas = Arrays.asList(franjasArray);
+            if (detalles != null) {
+                for (Map<String, Object> det : detalles) {
+                    Long idFranja = Long.valueOf(det.get("idFranja").toString());
+                    String estado = det.get("estado") != null ? det.get("estado").toString() : "DISPONIBLE";
+                    FranjaHoraria cat = null;
+                    try {
+                        cat = rt.getForObject("http://MicroFranjaHoraria/franjas/" + idFranja, FranjaHoraria.class);
+                    } catch (Exception ignored) {}
+                    if (cat != null) {
+                        franjas.add(new FranjaHoraria(cat.getIdFranja(), cat.getHoraInicio(), cat.getHoraFin(), estado));
+                    }
+                }
             }
         } catch (Exception ignored) {}
 

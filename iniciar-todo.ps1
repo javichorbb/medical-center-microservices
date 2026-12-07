@@ -62,18 +62,18 @@ Start-Micro "atomicos\MicroCestaAnalisis" "MicroCestaAnalisis"
 Start-Micro "atomicos\MicroAtencion" "MicroAtencion"
 Start-Micro "atomicos\MicroEnfermera" "MicroEnfermera"
 Start-Micro "atomicos\MicroHistoria" "MicroHistoria"
+Start-Micro "atomicos\MicroCestaFranja" "MicroCestaFranja"
 Start-Sleep -Seconds 10
 
-Write-Host "5/5 Iniciando Compuestos (8090-8093, 8099)..." -ForegroundColor Cyan
+Write-Host "5/5 Iniciando Compuestos (8090-8093)..." -ForegroundColor Cyan
 Start-Micro "compuestos\MicroCompProgramacionHorario" "MicroCompProgramacionHorario"
 Start-Micro "compuestos\MicroCompCita" "MicroCompCita"
 Start-Micro "compuestos\MicroCompAtencion" "MicroCompAtencion"
 Start-Micro "compuestos\MicroCompHistoria" "MicroCompHistoria"
-Start-Micro "compuestos\MicroCompBase" "MicroCompBase"
 
 Write-Host "`nListo! Los 19 microservicios se estan ejecutando con limite -Xmx192m." -ForegroundColor Yellow
 Write-Host " - Eureka:       http://localhost:8761"
-Write-Host " - Frontend Web: http://localhost:8099/"
-Write-Host " - Swagger Base: http://localhost:8099/swagger-ui/index.html"
+Write-Host " - Frontend Web: .\frontend\index.html (abrir en navegador)"
+Write-Host " - Swagger P1:   http://localhost:8090/swagger-ui/index.html"
 Write-Host " - Logs en:      .\logs\"
 Write-Host " - Para apagar:  .\detener-todo.ps1"

@@ -20,6 +20,16 @@ public class Servicio {
     @Autowired
     private RestTemplate rt;
 
+    public List<?> listarMedicamentos() {
+        List<?> res = rt.getForObject("http://MicroMedicamento/medicamentos/listar", List.class);
+        return res != null ? res : List.of();
+    }
+
+    public List<?> listarAnalisis() {
+        List<?> res = rt.getForObject("http://MicroAnalisis/analisis/listar", List.class);
+        return res != null ? res : List.of();
+    }
+
     public List<MedicamentoCesta> agregarMedicamento(Entrada ent) {
         if (ent == null || ent.getIdMedicamento() == null || ent.getIdMedicamento() <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Código de medicamento inválido");
@@ -91,13 +101,23 @@ public class Servicio {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El médico no existe o es inválido");
         }
 
-        // Verificar en MicroHistoria que el paciente de la cita tenga historia clínica aperturada
-        Long idHistoriaReal = buscarIdHistoriaPorPaciente(cita.getIdPaciente());
-        if (idHistoriaReal == null) {
+        // Verificar en MicroHistoria que la historia clínica de la cita exista
+        Long idHistoriaReal = cita.getIdHistoria();
+        if (idHistoriaReal == null || idHistoriaReal <= 0) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "El paciente de la cita no tiene historia clínica aperturada"
+                    "La cita no tiene una historia clínica asociada"
             );
+        }
+        try {
+            Map<?, ?> hist = rt.getForObject("http://MicroHistoria/historia/buscar/" + idHistoriaReal, Map.class);
+            if (hist == null || hist.get("idHistoria") == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La historia clínica de la cita no existe");
+            }
+        } catch (ResponseStatusException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No se pudo validar la historia clínica en MicroHistoria");
         }
         if (ent.getIdHistoria() != null && !ent.getIdHistoria().equals(idHistoriaReal)) {
             throw new ResponseStatusException(
@@ -220,6 +240,9 @@ public class Servicio {
         Map<?, ?> atencion = (Map<?, ?>) raw.get("atencion");
         if (atencion == null) return null;
 
+        Long idCita = toLong(atencion.get("idCita"));
+        Cita citaResumen = buscarCitaResumen(idCita);
+
         Long idMedico = toLong(atencion.get("idMedico"));
         Medico medico = idMedico != null ? buscarMedico(idMedico) : null;
 
@@ -250,15 +273,35 @@ public class Servicio {
 
         return new Salida(
                 toLong(atencion.get("idAtencion")),
-                toLong(atencion.get("idCita")),
                 toLong(atencion.get("idHistoria")),
                 toLocalDate(atencion.get("fecha")),
                 toLocalTime(atencion.get("hora")),
                 toStr(atencion.get("diagnostico")),
                 toStr(atencion.get("tratamiento")),
+                citaResumen,
                 medico,
                 recetaMedica,
                 analisisClinicos);
+    }
+
+    private Cita buscarCitaResumen(Long idCita) {
+        if (idCita == null) return null;
+        try {
+            Map<?, ?> c = rt.getForObject("http://MicroCompCita/cita-compuesto/buscar/" + idCita, Map.class);
+            if (c == null) return null;
+            Map<?, ?> prog = c.get("programacion") instanceof Map<?, ?> m ? m : null;
+            Map<?, ?> fr = c.get("franja") instanceof Map<?, ?> m ? m : null;
+            return new Cita(
+                    idCita,
+                    prog != null ? toStr(prog.get("fecha")) : null,
+                    prog != null ? toStr(prog.get("consultorio")) : null,
+                    fr != null ? toStr(fr.get("horaInicio")) : null,
+                    fr != null ? toStr(fr.get("horaFin")) : null,
+                    toStr(c.get("estado"))
+            );
+        } catch (Exception ignored) {
+            return new Cita(idCita, null, null, null, null, null);
+        }
     }
 
     private Long toLong(Object val) { return val instanceof Number n ? n.longValue() : null; }

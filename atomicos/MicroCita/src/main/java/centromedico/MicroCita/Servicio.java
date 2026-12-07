@@ -25,8 +25,8 @@ public class Servicio {
         return repo.findAll();
     }
 
-    public List<CitaMedica> listarPorPaciente(Long idPaciente) {
-        return repo.findByIdPaciente(idPaciente);
+    public List<CitaMedica> listarPorHistoria(Long idHistoria) {
+        return repo.findByIdHistoria(idHistoria);
     }
 
     public CitaMedica actualizarEstado(Long idCita, String estado) {

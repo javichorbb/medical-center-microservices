@@ -12,20 +12,16 @@ public class FranjaHoraria {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idFranja;
-    private Long idProgramacion;
     private LocalTime horaInicio;
     private LocalTime horaFin;
-    private String estado = "DISPONIBLE";
 
     public FranjaHoraria() {
     }
 
-    public FranjaHoraria(Long idFranja, Long idProgramacion, LocalTime horaInicio, LocalTime horaFin, String estado) {
+    public FranjaHoraria(Long idFranja, LocalTime horaInicio, LocalTime horaFin) {
         this.idFranja = idFranja;
-        this.idProgramacion = idProgramacion;
         this.horaInicio = horaInicio;
         this.horaFin = horaFin;
-        this.estado = (estado != null && !estado.isBlank()) ? estado : "DISPONIBLE";
     }
 
     public Long getIdFranja() {
@@ -34,14 +30,6 @@ public class FranjaHoraria {
 
     public void setIdFranja(Long idFranja) {
         this.idFranja = idFranja;
-    }
-
-    public Long getIdProgramacion() {
-        return idProgramacion;
-    }
-
-    public void setIdProgramacion(Long idProgramacion) {
-        this.idProgramacion = idProgramacion;
     }
 
     public LocalTime getHoraInicio() {
@@ -58,13 +46,5 @@ public class FranjaHoraria {
 
     public void setHoraFin(LocalTime horaFin) {
         this.horaFin = horaFin;
-    }
-
-    public String getEstado() {
-        return estado;
-    }
-
-    public void setEstado(String estado) {
-        this.estado = estado;
     }
 }

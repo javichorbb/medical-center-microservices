@@ -12,7 +12,7 @@ public class Control {
     private Servicio servicio;
 
     @PostMapping("/grabar")
-    public ProgramacionHorario grabar(@RequestBody ProgramacionHorario p) {
+    public ProgramacionHorario grabar(@RequestBody ProgramacionEntrada p) {
         return servicio.grabar(p);
     }
 
@@ -29,6 +29,22 @@ public class Control {
     @GetMapping("/medico/{idMedico}")
     public List<ProgramacionHorario> listarPorMedico(@PathVariable Long idMedico) {
         return servicio.listarPorMedico(idMedico);
+    }
+
+    @GetMapping("/{id}/detalles")
+    public List<DetalleProgramacion> listarDetalles(@PathVariable Long id) {
+        return servicio.listarDetalles(id);
+    }
+
+    @GetMapping("/{id}/detalle/{idFranja}")
+    public DetalleProgramacion buscarDetalle(@PathVariable Long id, @PathVariable Long idFranja) {
+        return servicio.buscarDetalle(id, idFranja);
+    }
+
+    @PutMapping("/{id}/franja/{idFranja}/estado/{estado}")
+    public DetalleProgramacion actualizarEstadoFranja(
+            @PathVariable Long id, @PathVariable Long idFranja, @PathVariable String estado) {
+        return servicio.actualizarEstadoFranja(id, idFranja, estado);
     }
 
     @PutMapping("/{id}")

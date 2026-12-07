@@ -7,28 +7,28 @@ import java.util.List;
 public class Salida {
 
     private Long idAtencion;
-    private Long idCita;
     private Long idHistoria;
     private LocalDate fecha;
     private LocalTime hora;
     private String diagnostico;
     private String tratamiento;
+    private Cita cita;
     private Medico medico;
     private List<MedicamentoCesta> recetaMedica;
     private List<AnalisisCesta> analisisClinicos;
 
     public Salida() {}
 
-    public Salida(Long idAtencion, Long idCita, Long idHistoria, LocalDate fecha, LocalTime hora,
-                  String diagnostico, String tratamiento, Medico medico,
+    public Salida(Long idAtencion, Long idHistoria, LocalDate fecha, LocalTime hora,
+                  String diagnostico, String tratamiento, Cita cita, Medico medico,
                   List<MedicamentoCesta> recetaMedica, List<AnalisisCesta> analisisClinicos) {
         this.idAtencion = idAtencion;
-        this.idCita = idCita;
         this.idHistoria = idHistoria;
         this.fecha = fecha;
         this.hora = hora;
         this.diagnostico = diagnostico;
         this.tratamiento = tratamiento;
+        this.cita = cita;
         this.medico = medico;
         this.recetaMedica = recetaMedica;
         this.analisisClinicos = analisisClinicos;
@@ -36,8 +36,6 @@ public class Salida {
 
     public Long getIdAtencion() { return idAtencion; }
     public void setIdAtencion(Long idAtencion) { this.idAtencion = idAtencion; }
-    public Long getIdCita() { return idCita; }
-    public void setIdCita(Long idCita) { this.idCita = idCita; }
     public Long getIdHistoria() { return idHistoria; }
     public void setIdHistoria(Long idHistoria) { this.idHistoria = idHistoria; }
     public LocalDate getFecha() { return fecha; }
@@ -48,6 +46,8 @@ public class Salida {
     public void setDiagnostico(String diagnostico) { this.diagnostico = diagnostico; }
     public String getTratamiento() { return tratamiento; }
     public void setTratamiento(String tratamiento) { this.tratamiento = tratamiento; }
+    public Cita getCita() { return cita; }
+    public void setCita(Cita cita) { this.cita = cita; }
     public Medico getMedico() { return medico; }
     public void setMedico(Medico medico) { this.medico = medico; }
     public List<MedicamentoCesta> getRecetaMedica() { return recetaMedica; }
